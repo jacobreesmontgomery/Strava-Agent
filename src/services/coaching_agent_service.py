@@ -9,6 +9,7 @@ from models.coaching import (
 )
 from models.sessions import SessionContext
 from services.session_service import SessionService
+from setup.settings import Settings
 from utils.langchain import get_final_response
 
 logger = getLogger(__name__)
@@ -17,14 +18,19 @@ logger = getLogger(__name__)
 class CoachingAgentService:
     """Service class for handling coaching agent logic and orchestration."""
 
-    def __init__(self, session_service: Optional[SessionService] = None):
+    def __init__(
+        self,
+        session_service: Optional[SessionService] = None,
+        settings: Settings | None = None,
+    ):
         """Initialize the coaching agent service with a CoachingAgent instance.
 
         Args:
             session_service: Optional SessionService instance for managing sessions
+            settings: Optional application settings instance.
         """
         try:
-            self.agent = CoachingAgent()
+            self.agent = CoachingAgent(settings=settings)
         except Exception as e:
             logger.error(f"Failed to initialize CoachingAgent: {e}")
             raise

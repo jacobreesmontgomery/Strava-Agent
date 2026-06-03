@@ -6,8 +6,9 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from routes.coaching import router as coaching_router
+from routes.google_sheets import router as google_sheets_router
 from routes.sessions import router as session_router
-from setup.dependencies import init_services
+from setup.dependencies import init_services, shutdown_services
 
 basicConfig(
     level=INFO,
@@ -29,6 +30,7 @@ async def lifespan(app: FastAPI):
 
     yield
 
+    shutdown_services()
     logger.info("Coaching Agent API shutting down...")
 
 
@@ -50,6 +52,7 @@ app.add_middleware(
 
 app.include_router(coaching_router)
 app.include_router(session_router)
+app.include_router(google_sheets_router)
 
 
 @app.get("/")

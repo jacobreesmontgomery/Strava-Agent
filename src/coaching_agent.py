@@ -1,5 +1,3 @@
-from os import getenv
-from dotenv import load_dotenv
 from typing import Any, AsyncGenerator
 from logging import getLogger
 
@@ -14,35 +12,22 @@ from stravalib.protocol import AccessInfo
 
 from factories.tools import create_strava_tools
 from factories.metrics import create_metrics_tools
+from setup.settings import Settings, get_settings
 
 logger = getLogger(__name__)
 
-load_dotenv()
-
-STRAVA_CLIENT_ID = int(getenv("STRAVA_CLIENT_ID", 0))
-STRAVA_CLIENT_SECRET = getenv("STRAVA_CLIENT_SECRET", "")
-MY_REFRESH_TOKEN = getenv("MY_REFRESH_TOKEN", "")
-
-if (
-    not all([STRAVA_CLIENT_ID, STRAVA_CLIENT_SECRET, MY_REFRESH_TOKEN])
-    and STRAVA_CLIENT_ID != 0
-):
-    logger.error(
-        "Missing required environment variables. Please ensure STRAVA_CLIENT_ID, STRAVA_CLIENT_SECRET, and MY_REFRESH_TOKEN are set in the .env file."
-    )
-    raise ValueError(
-        "Missing required environment variables. Please ensure STRAVA_CLIENT_ID, STRAVA_CLIENT_SECRET, and MY_REFRESH_TOKEN are set in the .env file."
-    )
-
-
 class CoachingAgent:
-
-    def __init__(self) -> None:
+    def __init__(self, settings: Settings | None = None) -> None:
         """Initializes the CoachingAgent with the provided Strava access token.
 
         Args:
-            access_token (str): The Strava API access token for authentication.
+            settings: Optional app settings; falls back to cached defaults.
+
+        Raises:
+            ValueError: If required Strava credentials are missing.
         """
+        self.settings = settings or get_settings()
+        self._validate_required_settings()
         self._init_client()
         self.chat_model = ChatOpenAI(
             model="gpt-5.4-mini",
@@ -53,6 +38,30 @@ class CoachingAgent:
         )
         self.agent = self.create_agent()
 
+    def _validate_required_settings(self) -> None:
+        """Validate required Strava settings.
+
+        Returns:
+            None
+
+        Raises:
+            ValueError: If required Strava credentials are missing.
+        """
+        missing = []
+        if not self.settings.strava_client_id:
+            missing.append("STRAVA_CLIENT_ID")
+        if not self.settings.strava_client_secret:
+            missing.append("STRAVA_CLIENT_SECRET")
+        if not self.settings.my_refresh_token:
+            missing.append("MY_REFRESH_TOKEN")
+
+        if missing:
+            message = (
+                "Missing required environment variables: " + ", ".join(missing)
+            )
+            logger.error(message)
+            raise ValueError(message)
+
     def _refresh_access_token(self) -> AccessInfo:
         """Refreshes the Strava API access token using the refresh token.
 
@@ -61,9 +70,9 @@ class CoachingAgent:
         """
         client = Client()
         response: AccessInfo = client.refresh_access_token(
-            client_id=STRAVA_CLIENT_ID,
-            client_secret=STRAVA_CLIENT_SECRET,
-            refresh_token=MY_REFRESH_TOKEN,
+            client_id=self.settings.strava_client_id,
+            client_secret=self.settings.strava_client_secret,
+            refresh_token=self.settings.my_refresh_token,
         )
         return response
 
