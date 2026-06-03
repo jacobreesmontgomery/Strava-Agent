@@ -9,13 +9,9 @@
 
 ## Persistent Learnings
 
-- Always read `.github/copilot-learnings.md` before implementing changes.
-- Always append or update `.github/copilot-learnings.md` after completing meaningful work.
-- Treat `.github/copilot-learnings.md` as a durable knowledge base, not a changelog.
-- Only record high-value, non-obvious findings (pitfalls, guardrails, integration gotchas, recurring failure patterns).
-- Do not log routine edits, file lists, or task-by-task activity.
-- Track valuable findings, repeated failures, root causes, and practical guardrails.
-- Keep learnings concise, factual, and action-oriented.
+- Consult `.github/copilot-learnings.md` for known gotchas before implementing changes.
+- Only add entries for repeated failures, surprising behavior, or pitfalls not covered by copilot-instructions.md.
+- Do not log routine work or restate conventions already documented here.
 
 ## Architecture and Boundaries
 
