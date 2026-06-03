@@ -4,9 +4,12 @@ from __future__ import annotations
 
 from functools import lru_cache
 from json import loads as json_loads
+from pathlib import Path
 
 from pydantic import BaseModel, Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
+
+ASSETS_DIR = Path(__file__).resolve().parent.parent / "assets"
 
 
 class GoogleSheetsSyncTarget(BaseModel):
@@ -42,20 +45,26 @@ class Settings(BaseSettings):
     google_sheets_range: str = "Sheet1!A:G"
     google_service_account_file: str = ""
     google_service_account_json: str = ""
-    google_sheets_sync_targets_json: str = ""
+    google_sheets_sync_targets_file: str = ""
     google_sheets_sync_database_url: str = ""
 
     def get_google_sheets_sync_targets(self) -> list[GoogleSheetsSyncTarget]:
         """Return configured Google Sheets sync targets.
 
         Returns:
-            list[GoogleSheetsSyncTarget]: Multi-athlete targets from JSON or legacy env.
+            list[GoogleSheetsSyncTarget]: Multi-athlete targets from JSON file or legacy env.
         """
-        raw_json = self.google_sheets_sync_targets_json.strip()
-        if raw_json:
+        targets_path = (
+            Path(self.google_sheets_sync_targets_file.strip())
+            if self.google_sheets_sync_targets_file.strip()
+            else ASSETS_DIR / "google_sheets_sync_targets.json"
+        )
+
+        if targets_path.is_file():
+            raw_json = targets_path.read_text(encoding="utf-8").strip()
             payload = json_loads(raw_json)
             if not isinstance(payload, list):
-                raise ValueError("GOOGLE_SHEETS_SYNC_TARGETS_JSON must be a JSON array")
+                raise ValueError(f"{targets_path} must contain a JSON array")
 
             return [
                 GoogleSheetsSyncTarget(

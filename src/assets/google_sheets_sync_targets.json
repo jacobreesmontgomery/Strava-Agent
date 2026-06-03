@@ -1,0 +1,16 @@
+[
+  {
+    "athlete_id": "12345",
+    "strava_refresh_token": "token_a",
+    "spreadsheet_id": "sheet_id_a",
+    "range_name": "Sheet1!A:G",
+    "enabled": true
+  },
+  {
+    "athlete_id": "67890",
+    "strava_refresh_token": "token_b",
+    "spreadsheet_id": "sheet_id_b",
+    "range_name": "Sheet1!A:G",
+    "enabled": true
+  }
+]

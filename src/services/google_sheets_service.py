@@ -244,7 +244,7 @@ class GoogleSheetsService:
             missing.append("GOOGLE_SERVICE_ACCOUNT_FILE or GOOGLE_SERVICE_ACCOUNT_JSON")
         if not self._load_sync_targets():
             missing.append(
-                "GOOGLE_SHEETS_SYNC_TARGETS_JSON or legacy single-athlete values"
+                "google_sheets_sync_targets.json file or legacy single-athlete values"
             )
 
         if missing:
